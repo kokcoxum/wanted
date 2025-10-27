@@ -1,1 +1,272 @@
-html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вывод средств</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #0a2342 0%, #020b19 55%, #010409 100%);
+            color: #f0f4ff;
+        }
+
+        .card {
+            background: rgba(11, 21, 40, 0.9);
+            border: 1px solid rgba(135, 206, 250, 0.3);
+            border-radius: 18px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4);
+            width: min(480px, 92vw);
+            padding: 32px 28px 36px;
+            backdrop-filter: blur(18px);
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin: 0 0 24px;
+            text-align: center;
+            letter-spacing: 0.04em;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        input,
+        select {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(135, 206, 250, 0.5);
+            background: rgba(4, 10, 23, 0.85);
+            color: inherit;
+            font-size: 1rem;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border: 1px solid rgba(102, 166, 255, 0.9);
+            box-shadow: 0 0 0 4px rgba(102, 166, 255, 0.25);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+        }
+
+        .results {
+            margin: 24px 0 30px;
+            padding: 18px;
+            border-radius: 14px;
+            background: rgba(13, 33, 62, 0.65);
+            border: 1px solid rgba(135, 206, 250, 0.25);
+        }
+
+        .results h2 {
+            margin: 0 0 12px;
+            font-size: 1.05rem;
+            opacity: 0.9;
+        }
+
+        .results-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .results-row:last-child {
+            margin-bottom: 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 30px rgba(59, 130, 246, 0.35);
+        }
+
+        .contact {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 420px) {
+            .card {
+                padding: 24px 18px 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <h1>Вывод средств в РФ</h1>
+        <form id="withdraw-form">
+            <div class="form-group">
+                <label for="amount">Сумма</label>
+                <input type="number" id="amount" name="amount" min="0" step="0.01" placeholder="Введите сумму" />
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="currency">Валюта</label>
+                    <select id="currency" name="currency">
+                        <option value="RUB">RUB — ₽</option>
+                        <option value="USD">USD — $</option>
+                        <option value="EUR">EUR — €</option>
+                        <option value="CNY">CNY — ¥</option>
+                        <option value="KZT">KZT — ₸</option>
+                        <option value="BYN">BYN — Br</option>
+                        <option value="UZS">UZS — so'm</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="gateway">Тип шлюза</label>
+                    <select id="gateway" name="gateway">
+                        <option value="germany">Германия</option>
+                        <option value="china">Китай</option>
+                        <option value="belarus">Беларусь</option>
+                        <option value="ukraine">Украина</option>
+                        <option value="kazakhstan">Казахстан</option>
+                        <option value="uzbekistan">Узбекистан P2P</option>
+                        <option value="offshore">Офшорные банки</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        <section class="results" aria-live="polite" aria-atomic="true">
+            <h2>Калькулятор комиссий</h2>
+            <div class="results-row">
+                <span>Комиссия (%)</span>
+                <span id="fee-rate">—</span>
+            </div>
+            <div class="results-row">
+                <span>Комиссия</span>
+                <span id="fee-amount">—</span>
+            </div>
+            <div class="results-row">
+                <span>К зачислению</span>
+                <span id="net-amount">—</span>
+            </div>
+            <div class="results-row">
+                <span>Ориентировочный срок</span>
+                <span id="eta">—</span>
+            </div>
+        </section>
+
+        <button type="button" id="withdraw-all">Вывести всё</button>
+        <p class="contact">Связаться с брокером: <strong>@zhirny_broker</strong></p>
+    </main>
+
+    <script>
+        const amountInput = document.getElementById('amount');
+        const currencySelect = document.getElementById('currency');
+        const gatewaySelect = document.getElementById('gateway');
+        const feeRateEl = document.getElementById('fee-rate');
+        const feeAmountEl = document.getElementById('fee-amount');
+        const netAmountEl = document.getElementById('net-amount');
+        const etaEl = document.getElementById('eta');
+
+        const gatewayConfigs = {
+            germany: { percent: 1.6, minFee: 25, eta: '1-2 банковских дня' },
+            china: { percent: 2.1, minFee: 30, eta: '2-4 часа' },
+            belarus: { percent: 1.8, minFee: 22, eta: 'в течение суток' },
+            ukraine: { percent: 2.4, minFee: 28, eta: 'до 12 часов' },
+            kazakhstan: { percent: 1.9, minFee: 24, eta: '1 рабочий день' },
+            uzbekistan: { percent: 2.7, minFee: 18, eta: 'мгновенно (P2P)' },
+            offshore: { percent: 3.2, minFee: 40, eta: '3-5 банковских дней' }
+        };
+
+        const currencySymbols = {
+            RUB: '₽',
+            USD: '$',
+            EUR: '€',
+            CNY: '¥',
+            KZT: '₸',
+            BYN: 'Br',
+            UZS: "so'm"
+        };
+
+        function formatNumber(value) {
+            if (!Number.isFinite(value)) {
+                return '—';
+            }
+            return new Intl.NumberFormat('ru-RU', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        function recalc() {
+            const amount = Number(amountInput.value);
+            const currency = currencySelect.value;
+            const gateway = gatewaySelect.value;
+            const symbol = currencySymbols[currency] ?? '';
+            const config = gatewayConfigs[gateway];
+
+            if (!amount || amount <= 0 || !config) {
+                feeRateEl.textContent = `${config ? config.percent.toFixed(2) : '—'}%`;
+                feeAmountEl.textContent = '—';
+                netAmountEl.textContent = '—';
+                etaEl.textContent = config ? config.eta : '—';
+                return;
+            }
+
+            const percentFee = (amount * config.percent) / 100;
+            const fee = Math.max(percentFee, config.minFee);
+            const net = Math.max(amount - fee, 0);
+
+            feeRateEl.textContent = `${config.percent.toFixed(2)}% (мин. ${formatNumber(config.minFee)} ${symbol})`;
+            feeAmountEl.textContent = `${formatNumber(fee)} ${symbol}`;
+            netAmountEl.textContent = `${formatNumber(net)} ${symbol}`;
+            etaEl.textContent = config.eta;
+        }
+
+        amountInput.addEventListener('input', recalc);
+        currencySelect.addEventListener('change', recalc);
+        gatewaySelect.addEventListener('change', recalc);
+
+        document.getElementById('withdraw-all').addEventListener('click', () => {
+            if (!amountInput.value || Number(amountInput.value) <= 0) {
+                amountInput.focus();
+                return;
+            }
+            alert('Запрос на вывод всей суммы отправлен брокеру.');
+        });
+
+        recalc();
+    </script>
+</body>
+</html>
